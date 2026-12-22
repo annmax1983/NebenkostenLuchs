@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NebenkostenLuchs — Check your utility bill, objection letter included</title>
+<meta name="description" content="NebenkostenLuchs checks your German utility cost statement in the browser: 31 rule checks with legal references, deadlines, CO₂ split, benchmark and an objection letter as PDF. No upload, no account.">
+<link rel="icon" href="icons/icon128.png">
+<style>
+:root{
+  --accent:#0f766e;
+  --accent-2:#14b8a6;
+  --bg:#f2f7f6;
+  --surface:#ffffff;
+  --ink:#0f172a;
+  --body:#475569;
+  --muted:#64748b;
+  --line:#d7e3e6;
+  --tint:#e8f4f2;
+  --tint:color-mix(in srgb, var(--accent) 8%, #ffffff);
+  --tint-strong:#cde8e3;
+  --tint-strong:color-mix(in srgb, var(--accent) 14%, #ffffff);
+  --shadow:0 18px 45px rgba(19,34,32,.10);
+  --shadow-soft:0 8px 24px rgba(19,34,32,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  margin:0;
+  color:var(--body);
+  background:radial-gradient(900px 420px at 100% -8%, color-mix(in srgb, var(--accent-2) 12%, #ffffff) 0%, rgba(255,255,255,0) 70%), var(--bg);
+  font-family:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select{font:inherit}
+[hidden]{display:none !important}
+::selection{background:color-mix(in srgb, var(--accent) 22%, #ffffff);color:var(--ink)}
+:focus-visible{outline:2px solid color-mix(in srgb, var(--accent) 55%, #ffffff);outline-offset:3px}
+.wrap{width:min(1120px, calc(100% - 40px));margin:0 auto}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;align-items:center;gap:18px;height:70px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:16px;font-weight:750;letter-spacing:-.015em;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:9px;background:#fff;border:1px solid var(--line)}
+.nav-links{display:flex;align-items:center;gap:20px;margin-left:auto;font-size:13.5px;font-weight:650}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--accent);text-decoration:none}
+.top-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+.nav-links + .top-actions{margin-left:0}
+.lang{
+  appearance:none;-webkit-appearance:none;
+  border:1px solid var(--line);
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d878c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  background-size:12px;
+  color:var(--ink);
+  border-radius:10px;
+  padding:9px 32px 9px 11px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  max-width:150px;
+}
+.lang:hover{border-color:color-mix(in srgb, var(--accent) 26%, var(--line))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:700;font-size:14.5px;line-height:1.2;transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 12px 26px color-mix(in srgb, var(--accent) 26%, transparent)}
+.btn-primary:hover{background:color-mix(in srgb, var(--accent) 90%, var(--ink));box-shadow:0 15px 30px color-mix(in srgb, var(--accent) 30%, transparent)}
+.btn-secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{border-color:color-mix(in srgb, var(--accent) 28%, var(--line))}
+.site-footer{margin-top:48px;border-top:1px solid var(--line);background:rgba(255,255,255,.8);padding:32px 0}
+.footer-inner{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}
+.footer-brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:14px;font-weight:700}
+.footer-brand img{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.footer-brand .copy{display:block;color:var(--muted);font-size:12px;font-weight:500;line-height:1.4;margin-top:1px}
+.footer-links{display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;font-size:13px;font-weight:600}
+.footer-links a{color:var(--muted)}
+.footer-links a:hover{color:var(--accent);text-decoration:none}
+@media (max-width:900px){
+  .nav-links{display:none}
+  .topbar-inner{height:62px}
+  .wrap{width:calc(100% - 32px)}
+}
+@media (max-width:560px){
+  .brand span{display:none}
+  .lang{max-width:124px}
+  .site-footer{padding:26px 0}
+  .footer-inner{align-items:flex-start;flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+
+.hero{position:relative;overflow:hidden;padding:66px 0 44px}
+.hero::before{content:"";position:absolute;right:-160px;top:-220px;width:780px;height:780px;border-radius:50%;background:radial-gradient(circle, color-mix(in srgb, var(--accent-2) 20%, rgba(255,255,255,0)) 0%, rgba(255,255,255,0) 68%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr);gap:54px;align-items:center}
+.hero-copy{min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid color-mix(in srgb, var(--accent) 22%, var(--line));background:color-mix(in srgb, var(--accent) 7%, #ffffff);color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.hero h1{margin:16px 0 14px;color:var(--ink);font-size:clamp(36px,4.9vw,58px);line-height:1.04;letter-spacing:-.04em;font-weight:800;overflow-wrap:anywhere}
+.tagline{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}
+.tagline span{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.8);color:var(--muted);font-size:12.5px;font-weight:650}
+.lead{max-width:680px;margin:0 0 22px;color:var(--body);font-size:17px;line-height:1.72}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:650}
+.badge svg{color:var(--accent)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.micro{margin:16px 0 0;color:var(--muted);font-size:12.5px;font-weight:550}
+.app-card{position:relative;overflow:hidden;padding:32px 28px 24px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,#ffffff 0%, color-mix(in srgb, var(--accent) 7%, #ffffff) 100%);box-shadow:var(--shadow);text-align:center}
+.app-card-glow{position:absolute;width:220px;height:220px;left:50%;top:-120px;transform:translateX(-50%);border-radius:50%;background:color-mix(in srgb, var(--accent-2) 20%, rgba(255,255,255,0));filter:blur(8px)}
+.app-icon{position:relative;width:108px;height:108px;margin:6px auto 18px;padding:11px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 16px 30px rgba(42,32,35,.14)}
+.app-icon img{width:100%;height:100%;object-fit:contain;border-radius:18px}
+.app-name{position:relative;color:var(--ink);font-size:23px;font-weight:800;letter-spacing:-.02em}
+.app-sub{position:relative;margin:4px 0 20px;color:var(--muted);font-size:12.5px;font-weight:600}
+.app-points{position:relative;display:grid;gap:8px;text-align:left}
+.app-points div{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.72);color:var(--body);font-size:13px;line-height:1.45}
+.app-points svg{flex:none;margin-top:2px;color:var(--accent)}
+.app-footer{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:650}
+.app-footer svg{color:var(--accent)}
+.block{padding:56px 0}
+.section-head{max-width:720px;margin:0 0 26px}
+.kicker{margin:0 0 9px;color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.section-head h2,.support-copy h2{margin:0 0 10px;color:var(--ink);font-size:clamp(27px,3.2vw,37px);line-height:1.15;letter-spacing:-.025em;font-weight:800}
+.section-head p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.65}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.feature{padding:21px 21px 23px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-soft);transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease}
+.feature:hover{transform:translateY(-2px);border-color:color-mix(in srgb, var(--accent) 22%, var(--line));box-shadow:0 14px 32px rgba(42,32,35,.09)}
+.feature .num{display:inline-flex;align-items:center;justify-content:center;width:33px;height:33px;margin-bottom:13px;border-radius:10px;background:var(--tint);color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.04em}
+.feature p{margin:0;color:var(--body);font-size:14px;line-height:1.66}
+.more-panel{margin-top:15px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-soft)}
+.more-panel h3{margin:0 0 13px;color:var(--ink);font-size:13.5px;font-weight:750}
+.more-list{display:grid;grid-template-columns:1fr 1fr;gap:9px 28px;margin:0;padding:0;list-style:none}
+.more-list li{position:relative;padding-left:19px;color:var(--body);font-size:13.5px;line-height:1.55}
+.more-list li::before{content:"";position:absolute;left:1px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--accent-2)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan{padding:26px 27px;border:1px solid var(--line);border-radius:21px;background:#fff;box-shadow:var(--shadow-soft)}
+.plan.premium{border-color:color-mix(in srgb, var(--accent) 25%, var(--line));background:linear-gradient(160deg,#ffffff 0%, color-mix(in srgb, var(--accent) 8%, #ffffff) 100%);box-shadow:var(--shadow)}
+.plan-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.plan-top h3{margin:0;color:var(--ink);font-size:20px;font-weight:780;letter-spacing:-.02em}
+.plan-mark{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px}
+.plan-mark.free{background:var(--tint);color:var(--accent)}
+.plan-mark.premium{background:var(--accent);color:#fff}
+.plan p{margin:0;color:var(--body);font-size:14.5px;line-height:1.72}
+.plan-note{margin-top:15px;padding:14px 17px;border:1px solid color-mix(in srgb, var(--accent) 16%, var(--line));border-radius:13px;background:var(--tint);color:var(--body);font-size:13px;line-height:1.65}
+.privacy-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:34px;align-items:center;padding:42px 44px;border:1px solid color-mix(in srgb, var(--accent) 16%, var(--line));border-radius:28px;background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, #ffffff) 0%, #ffffff 62%, color-mix(in srgb, var(--accent-2) 12%, #ffffff) 100%);box-shadow:var(--shadow)}
+.panel-icon{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;margin-bottom:15px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--accent);box-shadow:var(--shadow-soft)}
+.privacy-panel h2{margin:0 0 10px;color:var(--ink);font-size:clamp(26px,3vw,35px);line-height:1.15;letter-spacing:-.025em;font-weight:800}
+.panel-lead{max-width:620px;margin:0 0 18px;color:var(--body);font-size:15px;line-height:1.7}
+.points{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.point{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78);color:var(--ink);font-size:12.5px;font-weight:650}
+.point svg{color:var(--accent)}
+.text-link{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-size:13.5px;font-weight:750}
+.text-link:hover{text-decoration:none;gap:10px}
+.privacy-visual{position:relative;min-height:250px;display:grid;place-items:center}
+.ring{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb, var(--accent) 20%, #ffffff)}
+.ring.one{width:190px;height:190px}
+.ring.two{width:260px;height:260px;opacity:.58}
+.ring.three{width:320px;height:320px;opacity:.32}
+.lock-badge{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:26px;background:#fff;border:1px solid var(--line);color:var(--accent);box-shadow:var(--shadow)}
+.lock-badge svg{width:36px;height:36px}
+.support-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:34px;align-items:center;padding:40px 44px;border:1px solid var(--line);border-radius:28px;background:#fff;box-shadow:var(--shadow-soft)}
+.support-copy .kicker{margin-bottom:10px}
+.support-copy p{max-width:640px;margin:0 0 12px;color:var(--body);font-size:14.5px;line-height:1.75}
+.support-copy p:last-of-type{margin-bottom:16px}
+.disclaimer{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.kofi{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 22px;border:1px solid color-mix(in srgb, var(--accent) 16%, var(--line));border-radius:20px;background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, #ffffff) 0%, #ffffff 100%);text-align:center}
+.kofi-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--accent);box-shadow:var(--shadow-soft)}
+.kofi p{margin:0;color:var(--body);font-size:13px;line-height:1.6}
+.kofi-btn{width:100%}
+.kofi-note{margin:0;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:38px}
+  .app-card{max-width:460px;margin:0 auto;width:100%}
+  .feature-grid{grid-template-columns:1fr 1fr}
+  .privacy-panel,.support-card{grid-template-columns:1fr;gap:26px}
+  .privacy-visual{min-height:210px}
+}
+@media (max-width:760px){
+  .hero{padding:44px 0 30px}
+  .hero h1{font-size:clamp(33px,9vw,46px)}
+  .lead{font-size:16px}
+  .block{padding:42px 0}
+  .feature-grid{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr}
+  .more-list{grid-template-columns:1fr}
+  .privacy-panel,.support-card{padding:28px 22px;border-radius:22px}
+  .privacy-visual{display:none}
+  .cta-row .btn{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html"><img src="icons/icon128.png" alt="" width="32" height="32"><span>NebenkostenLuchs</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#features" id="i-nav-features">Features</a>
+      <a href="#plans" id="i-nav-plans">Free &amp; Pro</a>
+      <a href="#privacy" id="i-nav-privacy">Privacy</a>
+      <a href="#support" id="i-nav-support">Support</a>
+    </nav>
+    <div class="top-actions">
+      <select class="lang" id="i-lang" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option></select>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow" id="i-eyebrow">Chrome &amp; Edge extension</span>
+        <h1 id="i-h1">Check your utility bill in minutes</h1>
+        <div class="tagline" id="i-tagline"><span>No upload</span><span>No account</span><span>Free + Pro</span></div>
+        <p class="lead" id="i-intro">NebenkostenLuchs checks your German utility cost statement (Nebenkostenabrechnung) directly in your browser: 31 rule checks with legal references, deadlines, benchmark and year-over-year comparison, and a ready-to-send objection letter as PDF. Flats, bills and letters stay on your device: no account, no upload, no telemetry.</p>
+        <div class="badges" id="i-badges"></div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://annmax1983.com/extensions/nebenkostenluchs" target="_blank" rel="noopener"><span id="i-get-label">Get the extension</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-secondary" href="privacy-policy.html"><span id="i-privacy-label">Privacy policy</span></a>
+        </div>
+        <p class="micro" id="i-micro">Free + Pro · Chrome &amp; Edge</p>
+      </div>
+      <aside class="app-card" aria-label="NebenkostenLuchs">
+        <div class="app-card-glow" aria-hidden="true"></div>
+        <div class="app-icon"><img src="icons/icon128.png" alt="NebenkostenLuchs icon" width="108" height="108"></div>
+        <div class="app-name" id="i-app-name">NebenkostenLuchs</div>
+        <div class="app-sub" id="i-app-sub">Free + Pro</div>
+        <div class="app-points" id="i-app-points"><div><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Bills stay in your browser</span></div><div><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>No account</span></div><div><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Licence optional</span></div></div>
+        <div class="app-footer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span id="i-app-browsers">Chrome &amp; Edge</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">01</p>
+        <h2 id="i-feat-title">What it checks</h2>
+        <p id="i-feat-lead">From the bill header to the objection deadline, everything is checked locally.</p>
+      </div>
+      <div class="feature-grid" id="i-features"><article class="feature"><span class="num">01</span><p>Three-step check: enter the bill header, copy the cost lines, add heating and CO₂ — your share and the result are recalculated live.</p></article><article class="feature"><span class="num">02</span><p>31 rule checks with legal references: § 556 BGB deadlines, non-allocable costs under the BetrKV, area and consumption quotas, allocation key changes and duplicate lines.</p></article><article class="feature"><span class="num">03</span><p>Heating and hot water under the HeizkostenV: consumption share outside 50–70 %, plus the 15 % and 3 % reductions as an estimate.</p></article><article class="feature"><span class="num">04</span><p>CO₂ cost split under the CO2KostAufG: the landlord’s share is derived from the building’s emissions and compared with the bill.</p></article><article class="feature"><span class="num">05</span><p>Deadline tracked from the day the bill arrives: countdown on the overview and browser reminders 30, 7 and 1 day before the 12-month objection period ends.</p></article><article class="feature"><span class="num">06</span><p>Objection letter, receipt inspection request (Belegeinsicht) and check report as PDF — fixed German, editable text, optional payment under reservation (unter Vorbehalt).</p></article></div>
+      <div class="more-panel" id="i-more-panel">
+        <h3 id="i-more-title">Also included</h3>
+        <ul class="more-list" id="i-more"><li>Benchmark and year-over-year: cost per m² against the DMB national average, plus a line-by-line comparison with last year’s bill.</li><li>PDF import: pull header values and cost lines from a text-based PDF bill; the file is read in this tab and never uploaded (Pro).</li><li>Cost catalogue under § 2 BetrKV: property management, maintenance, bank fees and lost rent are not allocable and can be removed from the bill.</li><li>Flat profile with living area, monthly prepayment, landlord address and federal state for public holidays when counting the deadline.</li><li>Calendar export (.ics) for the objection deadline with a reminder (Pro).</li><li>Six interface languages (English, German, Spanish, French, Japanese, Chinese); letters and reports stay in German. JSON backup and restore.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="plans">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">02</p>
+        <h2 id="i-plan-title">Free vs Pro</h2>
+        <p id="i-plan-lead">The free tier is a complete check, not a trial. Pro lifts the limits and adds the documents.</p>
+      </div>
+      <div class="plans" id="i-plans"><article class="plan"><div class="plan-top"><span class="plan-mark free"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Free</h3></div><p>1 flat and 1 bill, with every rule check, legal reference, amount, deadline, browser reminder and JSON backup export and import.</p></article><article class="plan premium"><div class="plan-top"><span class="plan-mark premium"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><h3>Pro</h3></div><p>Unlimited flats and bills, PDF import for text-based bills, benchmark and year-over-year comparison, objection letter, receipt inspection request and check report as PDF, and calendar export (.ics). One-time licence, no subscription.</p></article></div>
+      <div class="plan-note" id="i-plan-note">The licence is checked at most every two hours. Without a licence key no network request is made; if the server cannot be reached, the cached licence keeps working.</div>
+    </div>
+  </section>
+
+  <section class="block" id="privacy">
+    <div class="wrap">
+      <div class="privacy-panel">
+        <div>
+          <span class="panel-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></span>
+          <h2 id="i-priv-title">Private by design</h2>
+          <p class="panel-lead" id="i-priv-lead">Flats, bills, letters and reports stay in your browser. No account, no analytics; only the optional licence check uses the network.</p>
+          <div class="points" id="i-priv-points"><span class="point"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Bills stay in your browser</span><span class="point"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No account</span><span class="point"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Licence optional</span></div>
+          <a class="text-link" href="privacy-policy.html"><span id="i-priv-cta">Read the privacy policy</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="privacy-visual" aria-hidden="true">
+          <span class="ring one"></span><span class="ring two"></span><span class="ring three"></span>
+          <span class="lock-badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="support">
+    <div class="wrap">
+      <div class="support-card">
+        <div class="support-copy">
+          <p class="kicker" id="i-support-eyebrow">Support the developer</p>
+          <h2 id="i-support-title">💌 A note from the maker</h2>
+          <div id="i-support-copy"><p>NebenkostenLuchs started with an all-too-common feeling: the utility bill arrives, the numbers look high, and checking every line by hand is tedious.</p><p>Everything runs in your browser: flats, bills, letters and reports never leave your device. The only network call is the optional licence check.</p><p>If it helps you spot an error on your next bill, tell a neighbour who still checks their statement with a calculator — or buy me a coffee.</p></div>
+          <p class="disclaimer" id="i-support-disclaimer">NebenkostenLuchs helps you check a utility bill and prepare a letter; it is not legal advice and does not replace a review by a tenants’ association (Mieterverein) or a lawyer. Percentage reductions are estimates; check your lease and seek advice before withholding payments.</p>
+        </div>
+        <div class="kofi">
+          <div class="kofi-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h2a3 3 0 0 1 0 6h-2"/><path d="M7 4v2M11 4v2"/></svg></div>
+          <p id="i-support-hint">The free tier works without any licence.</p>
+          <a class="btn btn-primary kofi-btn" href="https://ko-fi.com/annmax?ref=nebenkostenluchs" target="_blank" rel="noopener"><span id="i-support-btn-label">Support my work</span></a>
+          <p class="kofi-note">Ko-fi</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="icons/icon128.png" alt="" width="30" height="30">
+      <div>NebenkostenLuchs<span class="copy" id="i-footer-copy">© 2026 NebenkostenLuchs</span></div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://annmax1983.com/extensions" target="_blank" rel="noopener" id="i-footer-more">More extensions</a>
+      <a href="privacy-policy.html" id="i-footer-privacy">Privacy</a>
+      <a href="https://annmax1983.com/extensions/nebenkostenluchs" target="_blank" rel="noopener" id="i-footer-site">Website</a>
+      <a href="mailto:support@annmax1983.com">support@annmax1983.com</a>
+    </nav>
+  </div>
+</footer>
+<script>
+const MODEL = {"name":"NebenkostenLuchs","icon":"icons/icon128.png","site":"https://annmax1983.com/extensions/nebenkostenluchs","support":"https://ko-fi.com/annmax?ref=nebenkostenluchs","slug":"nebenkostenluchs","langs":{"en":{"tagline":"Check your utility bill in minutes · No upload · No account · Free + Pro","intro":"NebenkostenLuchs checks your German utility cost statement (Nebenkostenabrechnung) directly in your browser: 31 rule checks with legal references, deadlines, benchmark and year-over-year comparison, and a ready-to-send objection letter as PDF. Flats, bills and letters stay on your device: no account, no upload, no telemetry.","why":["Three-step check: enter the bill header, copy the cost lines, add heating and CO₂ — your share and the result are recalculated live.","31 rule checks with legal references: § 556 BGB deadlines, non-allocable costs under the BetrKV, area and consumption quotas, allocation key changes and duplicate lines.","Heating and hot water under the HeizkostenV: consumption share outside 50–70 %, plus the 15 % and 3 % reductions as an estimate.","CO₂ cost split under the CO2KostAufG: the landlord’s share is derived from the building’s emissions and compared with the bill.","Deadline tracked from the day the bill arrives: countdown on the overview and browser reminders 30, 7 and 1 day before the 12-month objection period ends.","Objection letter, receipt inspection request (Belegeinsicht) and check report as PDF — fixed German, editable text, optional payment under reservation (unter Vorbehalt).","Benchmark and year-over-year: cost per m² against the DMB national average, plus a line-by-line comparison with last year’s bill.","PDF import: pull header values and cost lines from a text-based PDF bill; the file is read in this tab and never uploaded (Pro).","Cost catalogue under § 2 BetrKV: property management, maintenance, bank fees and lost rent are not allocable and can be removed from the bill.","Flat profile with living area, monthly prepayment, landlord address and federal state for public holidays when counting the deadline.","Calendar export (.ics) for the objection deadline with a reminder (Pro).","Six interface languages (English, German, Spanish, French, Japanese, Chinese); letters and reports stay in German. JSON backup and restore."],"plan":{"free":"Free: 1 flat and 1 bill, with every rule check, legal reference, amount, deadline, browser reminder and JSON backup export and import.","premium":"Pro: unlimited flats and bills, PDF import for text-based bills, benchmark and year-over-year comparison, objection letter, receipt inspection request and check report as PDF, and calendar export (.ics). One-time licence, no subscription.","note":"The licence is checked at most every two hours. Without a licence key no network request is made; if the server cannot be reached, the cached licence keeps working."},"thankTitle":"💌 A note from the maker","thank":["NebenkostenLuchs started with an all-too-common feeling: the utility bill arrives, the numbers look high, and checking every line by hand is tedious.","Everything runs in your browser: flats, bills, letters and reports never leave your device. The only network call is the optional licence check.","If it helps you spot an error on your next bill, tell a neighbour who still checks their statement with a calculator — or buy me a coffee."],"disclaimer":"NebenkostenLuchs helps you check a utility bill and prepare a letter; it is not legal advice and does not replace a review by a tenants’ association (Mieterverein) or a lawyer. Percentage reductions are estimates; check your lease and seek advice before withholding payments.","ctaHint":"The free tier works without any licence.","btnText":"Support my work","ui":{"navFeatures":"Features","navPlans":"Free & Pro","navPrivacy":"Privacy","navSupport":"Support","eyebrow":"Chrome & Edge extension","badgeFree":"Free + Pro","badgeLocal":"Runs on your device","badgeNoTrack":"No tracking","badgeBrowsers":"Chrome & Edge","ctaGet":"Get the extension","ctaPrivacy":"Privacy policy","featuresTitle":"What it checks","featuresLead":"From the bill header to the objection deadline, everything is checked locally.","moreTitle":"Also included","freeLabel":"Free","premiumLabel":"Pro","planTitle":"Free vs Pro","planLead":"The free tier is a complete check, not a trial. Pro lifts the limits and adds the documents.","privacyTitle":"Private by design","privacyLead":"Flats, bills, letters and reports stay in your browser. No account, no analytics; only the optional licence check uses the network.","privacyPoints":["Bills stay in your browser","No account","Licence optional"],"privacyCta":"Read the privacy policy","supportEyebrow":"Support the developer","footerMore":"More extensions","footerPrivacy":"Privacy","footerSite":"Website"}},"zh":{"tagline":"几分钟核对你的物业杂费账单 · 不上传 · 无需账户 · 免费 + Pro","intro":"NebenkostenLuchs 直接在浏览器里核对你的德国物业杂费账单（Nebenkostenabrechnung）：31 项规则检查并附法条依据、期限倒计时、基准与同比对比，以及可直接寄出的异议信 PDF。住房、账单和信件都保存在本地设备上，无需账户、不上传、无遥测。","why":["三步核对：填写账单信息，抄录费用明细，补充供暖与 CO₂，分摊金额和结果实时重新计算。","31 项规则检查并附法条依据：§ 556 BGB 送达期限、BetrKV 中不可分摊的费用、面积与用量分摊、分摊钥匙变更和重复行项目。","按 HeizkostenV 检查供暖与热水：用量分摊比例是否在 50%–70% 之间，15% 与 3% 减免给出估算金额。","按 CO2KostAufG 分摊 CO₂ 费用：根据建筑排放值算出房东应承担的比例，并与账单金额对比。","从收到账单当天起计算期限：概览页显示倒计时，并在 12 个月异议期结束前 30、7、1 天通过浏览器通知提醒。","异议信、查阅凭证申请（Belegeinsicht）和核对报告均可导出 PDF：固定德语、文本可编辑，可选择付款保留（unter Vorbehalt）版本。","基准与同比对比：每平方米费用对比 DMB 全国平均值，并与去年的账单逐项比较。","PDF 导入：从文字型 PDF 账单中提取头部信息和费用明细；文件只在本标签页读取，不会上传（Pro）。","按 § 2 BetrKV 的费用目录检查：物业管理费、维修费、银行手续费和空置损失本身不可分摊，可从账单中剔除。","住房档案：保存面积、月预付款、房东地址和联邦州（计算期限时按该州公共假日处理）。","把异议期限导出为日历文件（.ics），并带提醒（Pro）。","界面支持六种语言（英语、德语、西班牙语、法语、日语、中文）；信函和报告保持德语。支持 JSON 备份与恢复。"],"plan":{"free":"免费版：1 处住房 + 1 份账单，包含全部规则检查、法条依据、金额与期限、浏览器提醒，以及 JSON 备份导出与导入。","premium":"Pro：住房与账单不限量，支持文字型 PDF 导入、基准与同比对比、异议信 / 查阅凭证申请 / 核对报告 PDF，以及日历导出（.ics）。一次性授权，不是订阅。","note":"授权最多每两小时校验一次。没有授权码时不发起任何网络请求；服务器无法连接时，缓存中的授权继续可用。"},"thankTitle":"💌 写在后面","thank":["做 NebenkostenLuchs 的起因很常见：账单寄到了，数字看着偏高，可逐项手算又太费劲。","所有处理都在浏览器内完成：住房、账单、信函和报告不会离开你的设备。唯一联网的是可选的授权校验。","如果它帮你在下一份账单里发现了问题，告诉还在拿计算器核对账单的邻居，或者请我喝杯咖啡。"],"disclaimer":"NebenkostenLuchs 帮助你核对物业杂费账单并准备信函，不构成法律意见，也不能替代租户协会（Mieterverein）或律师的审核。百分比减免均为估算；扣款前请核对租约并咨询专业人士。","ctaHint":"免费版无需任何授权即可使用。","btnText":"支持我的工作","ui":{"navFeatures":"功能","navPlans":"免费与 Pro","navPrivacy":"隐私","navSupport":"支持","eyebrow":"Chrome 与 Edge 扩展","badgeFree":"免费 + Pro","badgeLocal":"在本地设备运行","badgeNoTrack":"无追踪","badgeBrowsers":"Chrome 与 Edge","ctaGet":"获取扩展","ctaPrivacy":"隐私政策","featuresTitle":"核对内容","featuresLead":"从账单信息到异议期限，全程在本地检查。","moreTitle":"还包括","freeLabel":"免费版","premiumLabel":"Pro","planTitle":"免费与 Pro","planLead":"免费版已是完整的核对工具，不是试用版。Pro 解除数量限制并提供文档导出。","privacyTitle":"隐私优先设计","privacyLead":"住房、账单、信函和报告都留在浏览器里。无需账户，没有统计；只有可选的授权校验会联网。","privacyPoints":["账单留在浏览器","无需账户","授权可选"],"privacyCta":"阅读隐私政策","supportEyebrow":"支持开发者","footerMore":"更多扩展","footerPrivacy":"隐私","footerSite":"官网"}},"ja":{"tagline":"光熱費の精算書を数分でチェック · アップロードなし · アカウント不要 · Free + Pro","intro":"NebenkostenLuchs は、ドイツの光熱費精算書（Nebenkostenabrechnung）をブラウザ内でそのまま確認します。法的根拠付きの 31 項目のルールチェック、期限のカウントダウン、ベンチマークと前年比較、そのまま送れる異議申立書の PDF を作成します。住戸・精算書・書類は端末内に保存され、アカウントもアップロードもテレメトリもありません。","why":["3 ステップのチェック：精算書のヘッダーを入力し、費用明細を転記し、暖房と CO₂ を補足すると、按分額と結果がその場で再計算されます。","法的根拠付きの 31 項目のルールチェック：§ 556 BGB の送達期限、BetrKV で転嫁できない費用、面積・使用量の按分、按分キーの変更、重複行を検出します。","HeizkostenV に基づく暖房・給湯の確認：使用量按分が 50〜70 % の範囲かを確認し、15 % と 3 % の減額を概算で示します。","CO2KostAufG に基づく CO₂ 費用の配分：建物の排出量から大家負担分を算出し、精算書の金額と比較します。","受領日から期限を計算：概要ページに残り日数を表示し、12 か月の異議期間終了の 30 日・7 日・1 日前にブラウザ通知で知らせます。","異議申立書、領収書閲覧請求（Belegeinsicht）、チェックレポートを PDF で出力：ドイツ語固定、テキストは編集可能、支払いを「留保付き（unter Vorbehalt）」とする版も選べます。","ベンチマークと前年比較：㎡ あたり費用を DMB 全国平均と比較し、前年の精算書と項目ごとに比べます。","PDF インポート：テキスト形式の PDF 精算書からヘッダー情報と費用明細を抽出します。ファイルはこのタブ内だけで読み込まれ、アップロードされません（Pro）。","§ 2 BetrKV の費用カタログで確認：管理費、修繕費、銀行手数料、空室損は転嫁できない費用として精算書から除けます。","住戸プロフィール：面積、月々の前払額、大家の住所、連邦州（期限計算で祝日を考慮）を保存します。","異議期限をカレンダー ファイル（.ics）に書き出し、リマインダー付きで登録できます（Pro）。","6 言語の UI（英語、ドイツ語、スペイン語、フランス語、日本語、中国語）。書類はドイツ語のままです。JSON バックアップと復元に対応。"],"plan":{"free":"Free：住戸 1 件・精算書 1 件まで。すべてのルールチェック、法的根拠、金額と期限、ブラウザ通知、JSON バックアップの書き出しと読み込みを利用できます。","premium":"Pro：住戸と精算書が無制限、テキスト形式 PDF のインポート、ベンチマークと前年比較、異議申立書・領収書閲覧請求・チェックレポートの PDF、カレンダー書き出し（.ics）。買い切りライセンスで、サブスクリプションはありません。","note":"ライセンス確認は最大 2 時間に 1 回です。ライセンスキーがなければネットワーク要求は一切行いません。サーバーに接続できない場合もキャッシュされたライセンスで動作します。"},"thankTitle":"💌 作者からのメモ","thank":["NebenkostenLuchs はよくある不満から生まれました。精算書が届いて金額が高そうに見えても、項目を電卓で一つずつ確かめるのは手間がかかります。","すべてブラウザ内で動きます。住戸・精算書・書類が端末の外に出ることはありません。ネットワークを使うのは任意のライセンス確認だけです。","次の精算書で間違いを見つける助けになったら、まだ電卓で精算書を確認している隣人に教えてあげてください。コーヒーを一杯おごっていただけると嬉しいです。"],"disclaimer":"NebenkostenLuchs は光熱費精算書の確認と書類の作成を支援するツールで、法的助言ではありません。借家人協会（Mieterverein）や弁護士による確認の代わりにはなりません。割合による減額はあくまで概算です。支払いを保留する前に、契約書を確認し専門家に相談してください。","ctaHint":"無料版はライセンスなしで利用できます。","btnText":"開発を支援する","ui":{"navFeatures":"機能","navPlans":"Free と Pro","navPrivacy":"プライバシー","navSupport":"サポート","eyebrow":"Chrome / Edge 拡張機能","badgeFree":"Free + Pro","badgeLocal":"端末内で動作","badgeNoTrack":"追跡なし","badgeBrowsers":"Chrome / Edge","ctaGet":"拡張機能を入手","ctaPrivacy":"プライバシーポリシー","featuresTitle":"チェック内容","featuresLead":"精算書のヘッダーから異議期限まで、すべて端末内で確認します。","moreTitle":"その他の機能","freeLabel":"Free","premiumLabel":"Pro","planTitle":"Free と Pro","planLead":"無料版は試用版ではなく完結したチェックツールです。Pro は件数制限を解除し、書類出力を追加します。","privacyTitle":"設計からプライベート","privacyLead":"住戸・精算書・書類はブラウザ内に留まります。アカウントも分析もなく、ネットワークを使うのは任意のライセンス確認のみです。","privacyPoints":["精算書はブラウザ内","アカウント不要","ライセンスは任意"],"privacyCta":"プライバシーポリシーを読む","supportEyebrow":"開発者を支援","footerMore":"他の拡張機能","footerPrivacy":"プライバシー","footerSite":"ウェブサイト"}},"de":{"tagline":"Nebenkosten in Minuten prüfen · Kein Upload · Kein Konto · Free + Pro","intro":"NebenkostenLuchs prüft deine Nebenkostenabrechnung direkt im Browser: 31 Regelprüfungen mit Rechtsbezug, Fristen, Benchmark- und Vorjahresvergleich sowie ein fertiger Einspruchsbrief als PDF. Wohnungen, Abrechnungen und Briefe bleiben auf deinem Gerät: kein Konto, kein Upload, keine Telemetrie.","why":["Prüfung in drei Schritten: Abrechnungskopf eintragen, Kostenpositionen übernehmen, Heizung und CO₂ ergänzen – Anteil und Ergebnis werden live neu berechnet.","31 Regelprüfungen mit Rechtsbezug: Fristen nach § 556 BGB, nicht umlagefähige Kosten nach BetrKV, Flächen- und Verbrauchsschlüssel, Schlüsselwechsel und doppelte Positionen.","Heizung und Warmwasser nach HeizkostenV: Verbrauchsanteil außerhalb von 50–70 %, 15 %- und 3 %-Kürzungen als Schätzung.","CO₂-Kostenaufteilung nach CO2KostAufG: Der Vermieteranteil wird aus den Gebäudeemissionen berechnet und mit der Abrechnung verglichen.","Frist ab Eingang der Abrechnung: Countdown auf der Übersicht und Browser-Erinnerungen 30, 7 und 1 Tag vor Ablauf der 12-monatigen Einwendungsfrist.","Einspruchsbrief, Belegeinsicht-Anfrage und Prüfbericht als PDF – fest auf Deutsch, Text editierbar, optional mit Zahlung unter Vorbehalt.","Benchmark und Vorjahresvergleich: Kosten pro m² im Vergleich zum bundesweiten DMB-Durchschnitt und Position für Position zum Vorjahr.","PDF-Import: Kopfwerte und Kostenpositionen aus einer textbasierten PDF-Abrechnung übernehmen; die Datei wird in diesem Tab gelesen und nie hochgeladen (Pro).","Kostenkatalog nach § 2 BetrKV: Hausverwaltung, Instandhaltung, Bankgebühren und Mietausfall sind nicht umlagefähig und lassen sich aus der Abrechnung streichen.","Wohnungsprofil mit Fläche, monatlicher Vorauszahlung, Vermieteradresse und Bundesland für Feiertage bei der Fristberechnung.","Einwendungsfrist als Kalenderdatei (.ics) mit Erinnerung exportieren (Pro).","Sechs Oberflächensprachen (Englisch, Deutsch, Spanisch, Französisch, Japanisch, Chinesisch); Briefe und Berichte bleiben deutsch. JSON-Backup und Wiederherstellung."],"plan":{"free":"Free: 1 Wohnung und 1 Abrechnung mit allen Regelprüfungen, Rechtsbezügen, Beträgen, Fristen, Browser-Erinnerungen sowie JSON-Backup zum Exportieren und Importieren.","premium":"Pro: unbegrenzt viele Wohnungen und Abrechnungen, PDF-Import für textbasierte Abrechnungen, Benchmark- und Vorjahresvergleich, Einspruchsbrief, Belegeinsicht-Anfrage und Prüfbericht als PDF sowie Kalenderexport (.ics). Einmalige Lizenz, kein Abo.","note":"Die Lizenz wird höchstens alle zwei Stunden geprüft. Ohne Lizenzschlüssel erfolgt keine Netzwerkanfrage; ist der Server nicht erreichbar, arbeitet die gecachte Lizenz weiter."},"thankTitle":"💌 Eine Notiz vom Entwickler","thank":["NebenkostenLuchs entstand aus einem sehr verbreiteten Gefühl: Die Abrechnung kommt, die Zahlen wirken hoch – und jede Position von Hand nachzurechnen ist mühsam.","Alles läuft im Browser: Wohnungen, Abrechnungen, Briefe und Berichte verlassen dein Gerät nie. Die einzige Netzwerkanfrage ist die optionale Lizenzprüfung.","Wenn es dir hilft, in der nächsten Abrechnung einen Fehler zu finden, erzähl es einer Nachbarin oder einem Nachbarn, die oder der noch mit dem Taschenrechner prüft – oder spendier mir einen Kaffee."],"disclaimer":"NebenkostenLuchs hilft beim Prüfen einer Nebenkostenabrechnung und beim Vorbereiten von Schreiben; es ist keine Rechtsberatung und ersetzt keine Prüfung durch einen Mieterverein oder einen Anwalt. Prozentuale Kürzungen sind Schätzungen; prüfe deinen Mietvertrag und hole Rat ein, bevor du Zahlungen zurückhältst.","ctaHint":"Die kostenlose Version funktioniert ohne Lizenz.","btnText":"Meine Arbeit unterstützen","ui":{"navFeatures":"Funktionen","navPlans":"Free & Pro","navPrivacy":"Datenschutz","navSupport":"Unterstützen","eyebrow":"Chrome- und Edge-Erweiterung","badgeFree":"Free + Pro","badgeLocal":"Läuft auf deinem Gerät","badgeNoTrack":"Kein Tracking","badgeBrowsers":"Chrome & Edge","ctaGet":"Erweiterung holen","ctaPrivacy":"Datenschutzerklärung","featuresTitle":"Was sie prüft","featuresLead":"Vom Abrechnungskopf bis zur Einwendungsfrist – alles lokal geprüft.","moreTitle":"Außerdem enthalten","freeLabel":"Free","premiumLabel":"Pro","planTitle":"Free vs. Pro","planLead":"Die kostenlose Version ist eine vollständige Prüfung, keine Testversion. Pro hebt die Grenzen auf und ergänzt die Dokumente.","privacyTitle":"Datenschutz by Design","privacyLead":"Wohnungen, Abrechnungen, Briefe und Berichte bleiben in deinem Browser. Kein Konto, keine Analyse; nur die optionale Lizenzprüfung nutzt das Netz.","privacyPoints":["Abrechnungen bleiben im Browser","Kein Konto","Lizenz optional"],"privacyCta":"Datenschutzerklärung lesen","supportEyebrow":"Entwickler unterstützen","footerMore":"Weitere Erweiterungen","footerPrivacy":"Datenschutz","footerSite":"Website"}},"es":{"tagline":"Revisa tu liquidación de gastos en minutos · Sin subidas · Sin cuenta · Gratis + Pro","intro":"NebenkostenLuchs revisa tu liquidación de gastos de vivienda alemana (Nebenkostenabrechnung) directamente en el navegador: 31 comprobaciones con referencia legal, plazos, comparación con la media y con el año anterior, y una carta de reclamación lista para enviar en PDF. Las viviendas, las liquidaciones y las cartas permanecen en tu dispositivo: sin cuenta, sin subidas, sin telemetría.","why":["Revisión en tres pasos: introduce los datos de la liquidación, copia las líneas de gastos y añade calefacción y CO₂; tu parte y el resultado se recalculan en directo.","31 comprobaciones con referencia legal: plazos del § 556 BGB, gastos no repercutibles según la BetrKV, claves de reparto por superficie o consumo, cambios de clave y líneas duplicadas.","Calefacción y agua caliente según la HeizkostenV: porcentaje por consumo fuera del 50–70 %, reducciones del 15 % y del 3 % como estimación.","Reparto de costes de CO₂ según la CO2KostAufG: la parte del propietario se calcula a partir de las emisiones del edificio y se compara con la liquidación.","Plazo desde la recepción: cuenta atrás en el resumen y avisos del navegador 30, 7 y 1 día antes de que terminen los 12 meses del plazo de reclamación.","Carta de reclamación, solicitud de inspección de recibos (Belegeinsicht) e informe de revisión en PDF: alemán fijo, texto editable y opción de pagar bajo reserva (unter Vorbehalt).","Comparación con la media y con el año anterior: coste por m² frente a la media nacional del DMB y comparación línea por línea con la liquidación del año pasado.","Importación de PDF: extrae los datos de cabecera y las líneas de gastos de una liquidación en PDF de texto; el archivo se lee en esta pestaña y nunca se sube (Pro).","Catálogo de gastos del § 2 BetrKV: administración, mantenimiento, comisiones bancarias y alquileres impagados no son repercutibles y pueden eliminarse de la liquidación.","Perfil de vivienda con superficie, pago anticipado mensual, dirección del propietario y estado federado para los festivos al calcular el plazo.","Exportar el plazo de reclamación como archivo de calendario (.ics) con recordatorio (Pro).","Seis idiomas de interfaz (inglés, alemán, español, francés, japonés, chino); las cartas y los informes siguen en alemán. Copia de seguridad JSON y restauración."],"plan":{"free":"Gratis: 1 vivienda y 1 liquidación, con todas las comprobaciones, referencias legales, importes, plazos, avisos del navegador y exportación e importación de copia de seguridad JSON.","premium":"Pro: viviendas y liquidaciones ilimitadas, importación de PDF de texto, comparación con la media y con el año anterior, carta de reclamación, solicitud de inspección de recibos e informe de revisión en PDF, y exportación al calendario (.ics). Licencia única, sin suscripción.","note":"La licencia se comprueba como máximo cada dos horas. Sin clave de licencia no se hace ninguna petición de red; si el servidor no responde, la licencia en caché sigue funcionando."},"thankTitle":"💌 Una nota del creador","thank":["NebenkostenLuchs nació de una sensación muy común: llega la liquidación, las cifras parecen altas y comprobar cada línea a mano resulta pesado.","Todo se ejecuta en tu navegador: viviendas, liquidaciones, cartas e informes nunca salen de tu dispositivo. La única llamada de red es la comprobación opcional de la licencia.","Si te ayuda a encontrar un error en tu próxima liquidación, cuéntaselo a un vecino que todavía la revisa con la calculadora o invítame a un café."],"disclaimer":"NebenkostenLuchs ayuda a revisar una liquidación de gastos y a preparar escritos; no es asesoramiento jurídico ni sustituye la revisión de una asociación de inquilinos (Mieterverein) o de un abogado. Las reducciones porcentuales son estimaciones; revisa tu contrato y busca asesoramiento antes de retener pagos.","ctaHint":"La versión gratuita funciona sin licencia.","btnText":"Apoya mi trabajo","ui":{"navFeatures":"Funciones","navPlans":"Gratis y Pro","navPrivacy":"Privacidad","navSupport":"Apoyo","eyebrow":"Extensión para Chrome y Edge","badgeFree":"Gratis + Pro","badgeLocal":"Se ejecuta en tu dispositivo","badgeNoTrack":"Sin rastreo","badgeBrowsers":"Chrome y Edge","ctaGet":"Obtener la extensión","ctaPrivacy":"Política de privacidad","featuresTitle":"Qué comprueba","featuresLead":"Desde la cabecera de la liquidación hasta el plazo de reclamación, todo en local.","moreTitle":"También incluido","freeLabel":"Gratis","premiumLabel":"Pro","planTitle":"Gratis vs Pro","planLead":"La versión gratuita es una revisión completa, no una prueba. Pro elimina los límites y añade los documentos.","privacyTitle":"Privacidad por diseño","privacyLead":"Las viviendas, liquidaciones, cartas e informes permanecen en tu navegador. Sin cuenta ni analíticas; solo la comprobación opcional de licencia usa la red.","privacyPoints":["Las liquidaciones se quedan en tu navegador","Sin cuenta","Licencia opcional"],"privacyCta":"Leer la política de privacidad","supportEyebrow":"Apoya al desarrollador","footerMore":"Más extensiones","footerPrivacy":"Privacidad","footerSite":"Sitio web"}},"fr":{"tagline":"Vérifiez votre décompte de charges en quelques minutes · Sans envoi · Sans compte · Gratuit + Pro","intro":"NebenkostenLuchs vérifie votre décompte de charges allemand (Nebenkostenabrechnung) directement dans le navigateur : 31 contrôles avec références légales, délais, comparaison avec la moyenne et avec l’année précédente, et une lettre de contestation prête à envoyer en PDF. Les logements, décomptes et lettres restent sur votre appareil : sans compte, sans envoi, sans télémétrie.","why":["Vérification en trois étapes : saisissez l’en-tête du décompte, recopiez les lignes de charges, ajoutez chauffage et CO₂ ; votre part et le résultat sont recalculés en direct.","31 contrôles avec références légales : délais du § 556 BGB, charges non répercutables selon la BetrKV, clés de répartition par surface ou consommation, changement de clé et lignes en double.","Chauffage et eau chaude selon la HeizkostenV : part consommation hors de la plage 50–70 %, réductions de 15 % et de 3 % à titre estimatif.","Répartition des coûts de CO₂ selon la CO2KostAufG : la part du bailleur est calculée à partir des émissions du bâtiment et comparée au décompte.","Délai calculé depuis la réception : compte à rebours sur l’aperçu et rappels du navigateur 30, 7 et 1 jour avant la fin du délai de contestation de 12 mois.","Lettre de contestation, demande de consultation des justificatifs (Belegeinsicht) et rapport de contrôle en PDF : allemand fixe, texte modifiable, paiement sous réserve (unter Vorbehalt) en option.","Comparaison avec la moyenne et l’année précédente : coût par m² face à la moyenne nationale du DMB et comparaison ligne par ligne avec le décompte précédent.","Import PDF : extrait l’en-tête et les lignes de charges d’un décompte PDF texte ; le fichier est lu dans cet onglet et jamais envoyé (Pro).","Catalogue des charges du § 2 BetrKV : gestion, entretien, frais bancaires et loyers impayés ne sont pas répercutables et peuvent être retirés du décompte.","Profil du logement : surface, acompte mensuel, adresse du bailleur et Land pour les jours fériés lors du calcul du délai.","Exporter le délai de contestation en fichier calendrier (.ics) avec rappel (Pro).","Six langues d’interface (anglais, allemand, espagnol, français, japonais, chinois) ; les lettres et rapports restent en allemand. Sauvegarde JSON et restauration."],"plan":{"free":"Gratuit : 1 logement et 1 décompte, avec tous les contrôles, références légales, montants, délais, rappels du navigateur et export/import de sauvegarde JSON.","premium":"Pro : logements et décomptes illimités, import de PDF texte, comparaison avec la moyenne et l’année précédente, lettre de contestation, demande de consultation des justificatifs et rapport de contrôle en PDF, et export calendrier (.ics). Licence unique, sans abonnement.","note":"La licence est vérifiée au plus toutes les deux heures. Sans clé de licence, aucune requête réseau n’est faite ; si le serveur est injoignable, la licence en cache continue de fonctionner."},"thankTitle":"💌 Un mot du créateur","thank":["NebenkostenLuchs est né d’un constat très courant : le décompte arrive, les montants paraissent élevés et vérifier chaque ligne à la main est fastidieux.","Tout tourne dans votre navigateur : logements, décomptes, lettres et rapports ne quittent jamais votre appareil. Seule la vérification facultative de licence utilise le réseau.","Si cela vous aide à trouver une erreur sur votre prochain décompte, parlez-en à un voisin qui le vérifie encore à la calculatrice — ou offrez-moi un café."],"disclaimer":"NebenkostenLuchs aide à vérifier un décompte de charges et à préparer des courriers ; il ne s’agit pas d’un conseil juridique et il ne remplace pas l’examen d’une association de locataires (Mieterverein) ou d’un avocat. Les réductions en pourcentage sont des estimations ; consultez votre bail et demandez conseil avant de retenir un paiement.","ctaHint":"La version gratuite fonctionne sans licence.","btnText":"Soutenir mon travail","ui":{"navFeatures":"Fonctionnalités","navPlans":"Gratuit et Pro","navPrivacy":"Confidentialité","navSupport":"Soutien","eyebrow":"Extension Chrome et Edge","badgeFree":"Gratuit + Pro","badgeLocal":"Fonctionne sur votre appareil","badgeNoTrack":"Aucun suivi","badgeBrowsers":"Chrome et Edge","ctaGet":"Obtenir l’extension","ctaPrivacy":"Politique de confidentialité","featuresTitle":"Ce qu’elle vérifie","featuresLead":"De l’en-tête du décompte au délai de contestation, tout est contrôlé en local.","moreTitle":"Également inclus","freeLabel":"Gratuit","premiumLabel":"Pro","planTitle":"Gratuit vs Pro","planLead":"La version gratuite est une vérification complète, pas un essai. Pro lève les limites et ajoute les documents.","privacyTitle":"Confidentiel par conception","privacyLead":"Logements, décomptes, lettres et rapports restent dans votre navigateur. Sans compte ni analyse ; seule la vérification facultative de licence utilise le réseau.","privacyPoints":["Les décomptes restent dans le navigateur","Sans compte","Licence facultative"],"privacyCta":"Lire la politique de confidentialité","supportEyebrow":"Soutenir le développeur","footerMore":"Plus d’extensions","footerPrivacy":"Confidentialité","footerSite":"Site web"}}}};
+const LANG_KEY = "nebenkostenluchs-lang";
+(function () {
+  "use strict";
+
+  var select = document.getElementById("i-lang");
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value == null ? "" : value;
+  }
+
+  function detect() {
+    var codes = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+    for (var i = 0; i < codes.length; i++) {
+      var code = String(codes[i] || "").toLowerCase();
+      if (code.indexOf("zh") === 0) return "zh";
+      if (code.indexOf("ja") === 0) return "ja";
+      if (code.indexOf("de") === 0) return "de";
+      if (code.indexOf("es") === 0) return "es";
+      if (code.indexOf("fr") === 0) return "fr";
+      if (code.indexOf("en") === 0) return "en";
+    }
+    return "en";
+  }
+
+  function stripLead(value) {
+    var text = String(value == null ? "" : value);
+    var match = text.match(/^([^:：]{1,70})[:：]\s*/);
+    if (match && /(free|gratis|kostenlos|gratuit|無料|免费|免費|premium|pro\b|payant|kostenpflichtig|プレミアム|有料|高级|高級|付费|付費|licen|lizenz|licencia|licence|授权|授權|ライセンス)/i.test(match[1])) {
+      return text.slice(match[0].length);
+    }
+    return text;
+  }
+
+  function sentence(value) {
+    var text = String(value == null ? "" : value);
+    return /^[a-z]/.test(text) ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  }
+
+  function cleanNote(value) {
+    var text = String(value == null ? "" : value).trim();
+    if (/^(HOW IT WORKS|SO FUNKTIONIERT ES|CÓMO FUNCIONA|COMMENT ÇA MARCHE|使用方法|使い方)$/i.test(text)) return "";
+    return text;
+  }
+
+  var iconCheck = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var iconLocal = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/></svg>';
+  var iconEye = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 9 7a11.7 11.7 0 0 1-2.3 3.6"/><path d="M6.2 6.2C4.2 7.7 3 9.7 3 12c0 2.5 4 7 9 7a11 11 0 0 0 4.2-.8"/></svg>';
+  var iconGlobe = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>';
+  var iconCoffee = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h2a3 3 0 0 1 0 6h-2"/><path d="M7 4v2M11 4v2"/></svg>';
+
+  function render(lang) {
+    var data = MODEL.langs[lang];
+    if (!data) return;
+    var u = data.ui;
+
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+
+    var parts = String(data.tagline || "").split("·").map(function (part) { return part.trim(); }).filter(Boolean);
+    var headline = parts.length ? parts.shift() : MODEL.name;
+
+    document.title = MODEL.name + " — " + headline;
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", data.intro.slice(0, 158));
+
+    setText("i-nav-features", u.navFeatures);
+    setText("i-nav-plans", u.navPlans);
+    setText("i-nav-privacy", u.navPrivacy);
+    setText("i-nav-support", u.navSupport);
+    setText("i-eyebrow", u.eyebrow);
+    setText("i-h1", headline);
+    setText("i-intro", data.intro);
+    setText("i-get-label", u.ctaGet);
+    setText("i-privacy-label", u.ctaPrivacy);
+    setText("i-micro", u.badgeFree + " · " + u.badgeBrowsers);
+
+    var tagline = document.getElementById("i-tagline");
+    if (tagline) {
+      tagline.innerHTML = parts.map(function (part) { return "<span>" + esc(part) + "</span>"; }).join("");
+    }
+
+    var badges = document.getElementById("i-badges");
+    if (badges) {
+      badges.innerHTML = [
+        [iconLocal, u.badgeLocal],
+        [iconEye, u.badgeNoTrack],
+        [iconGlobe, u.badgeBrowsers]
+      ].map(function (item) {
+        return '<span class="badge">' + item[0] + esc(item[1]) + "</span>";
+      }).join("");
+    }
+
+    setText("i-app-name", MODEL.name);
+    setText("i-app-sub", u.badgeFree);
+    setText("i-app-browsers", u.badgeBrowsers);
+    var appPoints = document.getElementById("i-app-points");
+    if (appPoints) {
+      appPoints.innerHTML = u.privacyPoints.map(function (point) {
+        return "<div>" + iconCheck + "<span>" + esc(point) + "</span></div>";
+      }).join("");
+    }
+
+    setText("i-feat-title", u.featuresTitle);
+    setText("i-feat-lead", u.featuresLead);
+    setText("i-more-title", u.moreTitle);
+
+    var primary = data.why.slice(0, 6);
+    var extra = data.why.slice(6);
+    var featureGrid = document.getElementById("i-features");
+    if (featureGrid) {
+      featureGrid.innerHTML = primary.map(function (text, index) {
+        return '<article class="feature"><span class="num">' + String(index + 1).padStart(2, "0") + "</span><p>" + esc(text) + "</p></article>";
+      }).join("");
+    }
+
+    var morePanel = document.getElementById("i-more-panel");
+    var moreList = document.getElementById("i-more");
+    if (morePanel && moreList) {
+      if (extra.length) {
+        morePanel.hidden = false;
+        moreList.innerHTML = extra.map(function (text) { return "<li>" + esc(text) + "</li>"; }).join("");
+      } else {
+        morePanel.hidden = true;
+      }
+    }
+
+    setText("i-plan-title", u.planTitle);
+    setText("i-plan-lead", u.planLead);
+    var plans = document.getElementById("i-plans");
+    if (plans) {
+      plans.innerHTML =
+        '<article class="plan"><div class="plan-top"><span class="plan-mark free">' + iconCheck + "</span><h3>" + esc(u.freeLabel) + "</h3></div><p>" + esc(sentence(stripLead(data.plan.free))) + "</p></article>" +
+        '<article class="plan premium"><div class="plan-top"><span class="plan-mark premium">' + iconCheck + "</span><h3>" + esc(u.premiumLabel) + "</h3></div><p>" + esc(sentence(stripLead(data.plan.premium))) + "</p></article>";
+    }
+
+    var note = cleanNote(data.plan.note);
+    var planNote = document.getElementById("i-plan-note");
+    if (planNote) {
+      planNote.hidden = !note;
+      planNote.textContent = note;
+    }
+
+    setText("i-priv-title", u.privacyTitle);
+    setText("i-priv-lead", u.privacyLead);
+    setText("i-priv-cta", u.privacyCta);
+    var points = document.getElementById("i-priv-points");
+    if (points) {
+      points.innerHTML = u.privacyPoints.map(function (point) {
+        return '<span class="point">' + iconCheck + esc(point) + "</span>";
+      }).join("");
+    }
+
+    setText("i-support-eyebrow", u.supportEyebrow);
+    setText("i-support-title", data.thankTitle);
+    var copy = document.getElementById("i-support-copy");
+    if (copy) {
+      copy.innerHTML = data.thank.map(function (paragraph) { return "<p>" + paragraph + "</p>"; }).join("");
+    }
+    var hint = document.getElementById("i-support-hint");
+    if (hint) {
+      hint.hidden = !data.ctaHint;
+      hint.textContent = data.ctaHint || "";
+    }
+    setText("i-support-btn-label", data.btnText || "Buy Me a Coffee");
+    var disclaimer = document.getElementById("i-support-disclaimer");
+    if (disclaimer) {
+      disclaimer.hidden = !data.disclaimer;
+      disclaimer.textContent = data.disclaimer || "";
+    }
+
+    setText("i-footer-more", u.footerMore);
+    setText("i-footer-privacy", u.footerPrivacy);
+    setText("i-footer-site", u.footerSite);
+    setText("i-footer-copy", "© 2026 " + MODEL.name);
+  }
+
+  function storedLang() {
+    try { return localStorage.getItem(LANG_KEY); } catch (error) { return null; }
+  }
+
+  function remember(lang) {
+    try { localStorage.setItem(LANG_KEY, lang); } catch (error) { /* storage can be blocked */ }
+  }
+
+  if (select) {
+    var saved = storedLang();
+    var initial = saved && MODEL.langs[saved] ? saved : detect();
+    if (!MODEL.langs[initial]) initial = "en";
+    select.value = initial;
+    render(initial);
+    select.addEventListener("change", function () {
+      remember(select.value);
+      render(select.value);
+    });
+  }
+})();
+</script>
+</body>
+</html>
